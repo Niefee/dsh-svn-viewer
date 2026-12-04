@@ -9,6 +9,58 @@
 
 > 历史：0.2.0 是唯一一次真正的 minor（整轮 UI 重构）；0.2.1–0.3.4 均为一交付一 patch。下面的记录按实际内容标注，规则自下一条起生效。
 
+## 0.3.38 — 2026-11-30（修复 0.3.37 替换误删 return 块）
+
+- 0.3.37 编辑时旧函数尾与 return/inject 行被部分吞掉致语法错误（node --check 拦截于 pack 后、install 前未及阻止，坏包曾短暂安装）；本版补回 return { inject: ['slots'], 恢复插件注册，飘带 icon 几何不变。
+- 流程改进：替换 PanelIcon 前先按函数边界精确取旧块，pack 前必过 node --check。
+
+## 0.3.37 — 2026-11-30（侧边栏 icon 换用户提供的 SVN 飘带 mark）
+
+- 用户直接给出 iconfont SVG（viewBox 1024、单 path、fill #497CE3）：PanelIcon 逐字内嵌该 path，方形 size×size；剥离 t/class/p-id 等 iconfont 冗余属性。
+- 单色填充浅/深底对比度均 ≥4:1，无需主题变量；源文件存档 outputs/svn-viewer-icon/svn-swoosh-blue.svg。
+- 客户端 bundle 变更，已打开页面需刷新。icon.svg（Manager 用）不变。
+
+## 0.3.36 — 2026-11-30（导航 icon 与 gray-h2.svg 逐字一致）
+
+- 0.3.35 的 ×3 线宽在大尺寸下过粗失真；改 ×1 verbatim：内嵌串线宽恢复源文件 24/26/22，导航渲染与 outputs/svn-viewer-icon/gray-h2.svg 完全同比例同重量。
+- 20px 下线宽约 0.48px（hidpi 约 1 设备像素），与源文件小尺寸表现一致；如嫌细再单独提导航档。
+
+## 0.3.35 — 2026-11-30（导航 icon 改为直接取自 gray-h2.svg）
+
+- 用户指出导航渲染与 outputs/svn-viewer-icon/gray-h2.svg 有视觉差（此前手工重建 markup 的像素线宽破坏了原文件线宽比例）。现 PanelIcon 内嵌该文件 inner  markup 逐字几何，仅全局 stroke-width ×3 适配 20px（72/78/66 → 渲染 1.44/1.56/1.32px），比例与源文件一致。
+- 固定灰换 --svn-nav-paper / --svn-nav-content 变量保留主题反色；源文件再改动时需重新生成内嵌串（CHANGELOG 记此约定）。
+- 客户端 bundle 变更，已打开页面需刷新。
+
+## 0.3.34 — 2026-11-30（侧边栏 icon 换镜内分支版）
+
+- 用户点头「换成这个新icon」：PanelIcon 换为 gray-h2.svg 镜内分支构图——去外圆角框与徽章圆，纸页闭合右下角，蛇形分支+双环缩 0.62 置入放大镜镜片中心。
+- 灰度两档：纸页 --svn-nav-paper（浅 #4b5563 / 深 #6b7280）、内容 --svn-nav-content（#9ca3af）；non-scaling-stroke 像素线宽 1.1–1.6。
+- 客户端 bundle 变更，已打开页面需刷新。icon.svg（Manager 用）不变。
+
+## 0.3.33 — 2026-11-30（侧边栏 icon 换 H2 修订灰度线稿）
+
+- 用户点头「就用这个作为插件侧边栏icon」：PanelIcon 换为 outputs/svn-viewer-icon/gray-h2.svg 同源几何（1000×1200、居中 translate(9.5 4.5)），四档灰 #374151/#4b5563/#9ca3af/#4b5563。
+- 20px 导航可读性：全要素 vector-effect=non-scaling-stroke，线宽按像素 1.2–1.6 恒定，不随 viewBox 缩放变细。
+- 主题适配：四档灰走 --svn-nav-* 变量，prefers-color-scheme 与 .dark 双钩子反色（#9ca3af/#6b7280）；徽章底 fill=var(--icon-badge-bg, var(--dsw-alias-bg-layer-1,#fff))，深底不显白圆。
+- 客户端 bundle 变更，已打开页面需刷新。icon.svg（Manager 用）不变。
+
+## 0.3.32 — 2026-11-30（左导航 mark 改线性黑描边）
+
+- 用户反馈：左导航丁香实心块与其余入口的线性图标不同风格。PanelIcon 改 24 网格纯描边 glyph（纸页+折角+文字线+放大镜+分支三节点），stroke=currentColor 随主题（浅底黑描边），线宽 1.5/节点实心 0.9r。
+- icon.svg（Plugin Manager/Settings 用）保持丁香扁平稿不变。客户端 bundle 变更，已打开页面需刷新。
+
+## 0.3.31 — 2026-11-30（左导航 mark 换丁香）
+
+- 根因：左导航 SVN 小图标是 lib/client.js 内硬编码的 PanelIcon（六边形描边 React 组件），不读 icon.svg；宿主文档明确 icon.svg 仅供 Plugin Manager / Settings 展示。故 0.3.30 换 icon 后左导航不变。
+- PanelIcon 改为与 icon.svg 同源的丁香扁平 mark（底/镜 #9333ea、线 #7e22ce、SVN 墨 #581c87、白纸、分支白线融底），viewBox 128 几何内嵌 React 元素；active 态不再改填充（导航选中态由宿主背景表达）。
+- 客户端 bundle 变更：已打开页面需刷新一次才加载新 client.js。无服务端行为变化。
+
+## 0.3.30 — 2026-11-30（icon 换丁香扁平稿）
+
+- icon.svg 替换为丁香扁平 v4：底/放大镜 `#9333ea`（S81）、SVN 字墨 `#581c87`、折角/文字线 `#7e22ce`、纯白纸面；分支徽章外圆描边删除、徽章填色融入底色，分支曲线/节点改白色（分支/底实测 5.4）。
+- 取代 0.3.29 及之前的 64 网格蓝紫渐变旧 icon；viewBox 128 几何、width/height 64、aria-label 保留。无代码行为变化。
+- 验证：安装前读回 7 项 token 校验全过 + 96/36px 浅深底渲染图（outputs/svn-viewer-icon/lilac-landed.png）；发版后复查安装副本 icon 与 version。
+
 ## 0.3.29 — 2026-11-26（首提交发布准备）
 
 - search-repo 动画补全仓索引进度卡帧（0/245/5,602 三个扫描数，demo 干净内存宿主真重建采得），6 帧 webp/gif 覆盖；其余资产不变。

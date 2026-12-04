@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-svn-viewer",
-  "version": "0.3.29",
+  "version": "0.3.38",
   "private": true,
   "type": "module",
   "description": "SVN read-only file viewer for DeepSeek Harness: browse a working copy or repository, search, preview, inspect history and diffs.",
