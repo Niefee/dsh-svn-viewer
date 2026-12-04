@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-svn-viewer",
-  "version": "0.3.38",
+  "version": "0.3.39",
   "private": true,
   "type": "module",
   "description": "SVN read-only file viewer for DeepSeek Harness: browse a working copy or repository, search, preview, inspect history and diffs.",
@@ -18,14 +18,14 @@
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
     "./package.json": "./package.json",
-    "./icon": "./icon.svg"
+    "./assets/*": "./lib/assets/*",
+    "./icon": "./lib/assets/svn-icon.svg"
   },
   "files": [
     "lib",
     "assets",
     "docs",
     "cordis.patch.yml",
-    "icon.svg",
     "README.md",
     "LICENSE",
     "!docs/assets"

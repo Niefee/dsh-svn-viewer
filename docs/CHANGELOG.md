@@ -1,13 +1,21 @@
 # 变更记录
 
-版本规则（2026-11-20 用户明确）：
+版本规则（2026-12-04 用户更正，取代 2026-11-20 的「默认递增 patch」）：
 
-- **默认只改 patch**（0.3.5 → 0.3.6 …）。即使这次改动是新增能力或宿主接口变化，也仍然只递增 patch，只在条目末尾标注「新能力」或「（需重启 dsh web）」。
-- **minor 仅在用户明确要求时**才动（例如「升到 0.4.0」）；不擅自改中间位。
-- 每次交付仍然是**唯一版本号**：本地安装链（profile `file:` + pnpm 缓存）用版本号当缓存键，同名 tgz 不可靠，所以同一版本不重复发包。
-- 每次发包都补一条本记录（改了什么都记，不只是版本号）。
+- **不主动改版本号**：日常改动保留当前版本号，并合并进当前版本的条目；只有用户显式要求升级时才动 `package.json` 的 version（patch 还是 minor 按用户指定）。
+- 每次改动都补一条本记录（改了什么都记，不只是版本号）。
+- 本地安装链（profile `file:` + pnpm 缓存）用版本号当缓存键：同一版本重新打包后必须重装（`pnpm install --force` 或删掉安装副本），否则 profile 可能沿用旧内容。
 
-> 历史：0.2.0 是唯一一次真正的 minor（整轮 UI 重构）；0.2.1–0.3.4 均为一交付一 patch。下面的记录按实际内容标注，规则自下一条起生效。
+> 历史：0.2.0 是唯一一次真正的 minor（整轮 UI 重构）；0.2.1–0.3.4 均为一交付一 patch。下面的记录按实际内容标注。
+
+## 0.3.39 — 2026-12-04（图标单一源：抽成资产文件；商店磁贴重制）
+
+- 图标几何从 `lib/client.js` 抽出为独立文件 `lib/assets/svn-icon.svg`（viewBox 1024、单 path、`#497CE3`，即用户 2026-11-30 给的 SVN 双飘带 mark）；代码里不再内联 SVG。
+- 左导航 `PanelIcon` 改渲染 `<img>`，地址取自宿主包资源钩子 `require.asset('plugins/@local/dsh-svn-viewer/assets/svn-icon.svg')`；`package.json` 新增 `"./assets/*": "./lib/assets/*"` 导出，文件随 `files` 的 `lib` 发布。
+- Plugin Manager / Settings 改用同一文件：`"./icon"` 指向 `lib/assets/svn-icon.svg`，根 `icon.svg`（丁香放大镜）删除——两处不再各维护一份图标。
+- 连带清掉随旧内联图标失效的 `.svn-navicon` 及其 `--svn-nav-*` 变量（3 行 CSS）。
+- 商店磁贴重制：旧 `assets/icon-500.png` 是「64px 小图标贴在 500px 白底左上角」的错图，改为由 `svn-icon.svg` 在 500×500 透明画布居中渲染（mark 宽 420px）；文件并入 `lib/assets/icon-500.png`，统一以 `@local/dsh-svn-viewer/assets/icon-500.png` 引用（`"./assets/*"` 导出可解析，也可经 `/plugins/<包名>/assets/icon-500.png` 提供）。根 `assets/` 只留运行时依赖库。
+- 客户端 bundle 与包导出变更：已打开页面刷新一次即可；包资源响应带 `immutable` 长缓存，日后改图需换文件名（或带 revision）避免浏览器缓存旧字节。
 
 ## 0.3.38 — 2026-11-30（修复 0.3.37 替换误删 return 块）
 
